@@ -1,0 +1,55 @@
+{
+  "name": "dsh-auto-recall",
+  "version": "0.1.0",
+  "description": "Cross-session memory for DeepSeek Harness with automatic ingestion: listens to real conversations, extracts durable facts in the background, and recalls them with a confidence gate. Forked from dsh-core-memory (MIT).",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "cordis",
+    "plugin",
+    "memory",
+    "cross-session",
+    "long-term-memory",
+    "auto-memory",
+    "ingest",
+    "persona",
+    "markdown"
+  ],
+  "license": "MIT",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [],
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1",
+    "react": "^18.2.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  }
+}
