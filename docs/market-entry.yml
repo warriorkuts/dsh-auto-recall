@@ -1,0 +1,6 @@
+url: https://github.com/warriorkuts/dsh-auto-recall
+name: warriorkuts/dsh-auto-recall
+category: memory
+description:
+  en: 'Cross-session memory that listens to real conversations, extracts durable facts in the background and recalls them with a confidence gate. Forked from dsh-core-memory.'
+  zh: '跨会话记忆：旁听真实对话并在后台抽取长期有效的事实，检索时带置信度闸，没找到就说没找到；基于 dsh-core-memory 分叉。'
