@@ -1,9 +1,12 @@
 {
   "name": "dsh-auto-recall",
-  "version": "0.1.0",
-  "description": "Cross-session memory for DeepSeek Harness with automatic ingestion: listens to real conversations, extracts durable facts in the background, and recalls them with a confidence gate. Forked from dsh-core-memory (MIT).",
+  "version": "0.2.0",
+  "description": "AutoRecall —— SurfCore 自研维护的跨会话持久记忆插件：核心记忆常驻注入、归档记忆检索、自动摄取、会话原文库与风格设置（基于 dsh-core-memory 1.0.1 MIT 改造）。",
   "type": "module",
   "main": "lib/index.js",
+  "scripts": {
+    "test": "node tests/smoke.mjs"
+  },
   "exports": {
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
@@ -22,12 +25,9 @@
     "cordis",
     "plugin",
     "memory",
+    "auto-recall",
     "cross-session",
-    "long-term-memory",
-    "auto-memory",
-    "ingest",
-    "persona",
-    "markdown"
+    "long-term-memory"
   ],
   "license": "MIT",
   "dsh": {
@@ -41,7 +41,8 @@
     }
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22",
+    "dsh": ">=0.2.2-rc.3 <0.4.0-0"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.1",
@@ -51,5 +52,11 @@
     "react": {
       "optional": true
     }
+  },
+  "private": true,
+  "author": "warriorkuts",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/warriorkuts/dsh-auto-recall.git"
   }
 }
