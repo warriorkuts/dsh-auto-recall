@@ -34,5 +34,6 @@
 ## 维护
 
 - 改代码：在 `G:\auto-recall` 改 `lib\` → `node --check` → 跑维护回归 → 重新安装/重启验收。
+- 离线恢复：`lib\index.js` 公开导出 `rebuildMemoryIndex()`，供 `G:\dsh-home\tools\memory-backup.mjs restore` 按 notes 重建**完整字段**的索引（含 importance/status/factKey/refs 等，并从备份索引继承 lastAccessAt/lastInjectAt）。不要在备份工具里另写一套简化解析器。
 - 迁移来源与每版补丁说明见 `G:\dsh-home\memory\topics\memory-retention.md`；旧补丁目录 `maintenance\patches\` 保留为历史记录，不再需要往 npm 包上重打。
 - 许可证：MIT，见 `LICENSE`；上游版权归原作者，本仓库在 MIT 下继续维护。
