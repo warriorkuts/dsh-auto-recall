@@ -5,7 +5,7 @@
 
 > 状态：**现役、启用**（2026-12-16 核对）。版本 0.2.0，**我们自研维护的 fork 包**；上游基线是 `dsh-core-memory` 1.0.1（MIT，作者 jiuling），但现在 profile 里只装本包，不再同时装上游。原 0.1.0 分叉已在 12-16 归档；本 0.2.0 把上游 1.0.1 + 我们 v1~v16 全部本地补丁一次打包成自己的插件。
 
-- **是什么**：跨会话持久记忆插件。核心记忆 `MEMORY.md` 常驻注入（硬上限 5000 字符），归档笔记按需 `memory_search` / `memory_read`，后台自动摄取真实对话，检索末尾附会话原文库命中；还有 persona 回复风格设置页。工具名仍叫 `memory_*`，对 Agent/技能/旧会话保持兼容。
+- **是什么**：跨会话持久记忆插件（名字统一叫 **Auto recall**）。常驻记忆 `MEMORY.md` 每会话注入（硬上限 5000 字符），归档笔记按需 `memory_search` / `memory_read`，后台自动摄取真实对话，检索末尾附会话原文库命中；还有 persona 回复风格设置页。工具名仍叫 `memory_*`，对 Agent/技能/旧会话保持兼容。
 - **真源/安装**：`G:\auto-recall`（独立 git 仓库，origin `warriorkuts/dsh-auto-recall`）。profile 安装名是 `dsh-auto-recall`，入口 `lib\index.js`，前端 `lib\client.js`，bundle 清单 `cordis.patch.yml`。**不要再把 `maintenance\core-memory-local\current\lib` 当权威副本**——那里只是迁移前快照，代码改动应改本仓库并重新安装。
 - **怎么验**：改 `lib\` 后先对全部 `.js` 跑 `node --check`；回归在 `G:\dsh-home\maintenance\`：`node test-core-memory.mjs`（主回归 33 项）、`node test-core-memory-v16.mjs`（10 项，不联网不花钱）、`node test-core-memory-v4.mjs`、`node test-core-memory-exposure.mjs`；摄取链路 `test-ingest-shape.mjs`、`test-ingest-write.mjs`、`tests\ingest-backfill-selftest.mjs`。改完装进 profile 并重启 DSH 后才生效。
 - **配置与数据**：数据位置**不变**，仍是 `G:\dsh-home\memory\`（`MEMORY.md`、`notes\*.md`、`index.json`、`archive.db`、回收站等）；自动摄取配置 `G:\dsh-home\maintenance\ingest-config.json`，日志 `memory\ingest.log`；`DSH_INGEST=off` 可关摄取。不要改数据目录，不要复制旧数据覆盖。
@@ -19,12 +19,12 @@
 
 ## 功能一览
 
-- **核心记忆**：`G:\dsh-home\memory\MEMORY.md` 每会话注入，硬上限 5000 字符。`memory_core` 可 append / replace / remove 分节。
+- **Auto recall（常驻记忆）**：`G:\dsh-home\memory\MEMORY.md` 每会话注入，硬上限 5000 字符。`memory_core` 可 append / replace / remove 分节。
 - **归档记忆**：`memory_write`、`memory_search`、`memory_read`、`memory_list`、`memory_delete`、`memory_restore`、`memory_history`、`memory_stats`；支持 factKey 取代链、refs 出处、有效日期、三因子排序、置信度无匹配闸、曝光轮转。
 - **自动摄取**（`lib/ingest.js`）：达到阈值或回合结束时，用配置的便宜模型抽取 `{title,text,type,importance,confidence,factKey,tags}`，经门禁、隐私黑名单、判重后写归档；日志 `memory/ingest.log`。
 - **会话原文库**（`lib/archive.js`）：`memory/archive.db` 由 `G:\dsh-home\tools\session-archive.mjs` 重建，`memory_search` 末尾附 3 条带 `sid#seq` 坐标的原话。
 - **共享记忆**：QQ 侧 SurfCore 记忆卡以只读块注入（按会话冻结）。
-- **回复风格**：`persona` 工具 + 设置页，读写 `PERSONA.md`；成人向/性格设定不改写进核心记忆。
+- **回复风格**：`persona` 工具 + 设置页，读写 `PERSONA.md`；成人向/性格设定不改写进 Auto recall。
 - **只读 QQ 记忆检索桥**（`lib/qq-bridge.js`）：`qq_memory_search` 查 SurfCore 记忆卡，不写回。
 
 ## 环境变量

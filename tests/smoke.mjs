@@ -21,7 +21,7 @@ const bodies = new Map([
   ['n3', '安全日 xlsx 按月复制，命名带年月'],
 ]);
 
-t('核心记忆上限 5000', () => assert.equal(MAX_CORE_CHARS, 5000));
+t('Auto recall 常驻记忆上限 5000', () => assert.equal(MAX_CORE_CHARS, 5000));
 t('__test 导出存在', () => assert.equal(typeof __test.rankNotes, 'function'));
 
 t('相关查询能命中', () => {

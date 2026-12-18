@@ -1,7 +1,7 @@
 {
   "name": "dsh-auto-recall",
   "version": "0.2.0",
-  "description": "AutoRecall —— SurfCore 自研维护的跨会话持久记忆插件：核心记忆常驻注入、归档记忆检索、自动摄取、会话原文库与风格设置（基于 dsh-core-memory 1.0.1 MIT 改造）。",
+  "description": "Auto recall —— SurfCore 自研维护的跨会话持久记忆插件：常驻记忆（MEMORY.md）注入、归档记忆检索、自动摄取、会话原文库与风格设置（基于上游 MIT 基线改造）。",
   "type": "module",
   "main": "lib/index.js",
   "scripts": {
