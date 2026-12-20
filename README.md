@@ -5,13 +5,13 @@
 
 > 状态：**现役、启用**（2026-12-16 核对）。版本 0.2.0，**我们自研维护的 fork 包**；上游基线是 `dsh-core-memory` 1.0.1（MIT，作者 jiuling），但现在 profile 里只装本包，不再同时装上游。原 0.1.0 分叉已在 12-16 归档；本 0.2.0 把上游 1.0.1 + 我们 v1~v16 全部本地补丁一次打包成自己的插件。
 
-- **是什么**：跨会话持久记忆插件（名字统一叫 **Auto recall**）。常驻记忆 `MEMORY.md` 每会话注入（硬上限 5000 字符），归档笔记按需 `memory_search` / `memory_read`，后台自动摄取真实对话，检索末尾附会话原文库命中；还有 persona 回复风格设置页。工具名仍叫 `memory_*`，对 Agent/技能/旧会话保持兼容。
-- **真源/安装**：`G:\auto-recall`（独立 git 仓库，origin `warriorkuts/dsh-auto-recall`）。profile 安装名是 `dsh-auto-recall`，入口 `lib\index.js`，前端 `lib\client.js`，bundle 清单 `cordis.patch.yml`。**不要再把 `maintenance\core-memory-local\current\lib` 当权威副本**——那里只是迁移前快照，代码改动应改本仓库并重新安装。
-- **怎么验**：改 `lib\` 后先对全部 `.js` 跑 `node --check`；回归在 `G:\dsh-home\maintenance\`：`node test-core-memory.mjs`（主回归 33 项）、`node test-core-memory-v16.mjs`（10 项，不联网不花钱）、`node test-core-memory-v4.mjs`、`node test-core-memory-exposure.mjs`；摄取链路 `test-ingest-shape.mjs`、`test-ingest-write.mjs`、`tests\ingest-backfill-selftest.mjs`。改完装进 profile 并重启 DSH 后才生效。
+- **是什么**：跨会话持久记忆插件（名字统一叫 **Auto recall**）。常驻记忆 `MEMORY.md` 每会话注入（硬上限 5000 字符），归档笔记按需 `memory_search` / `memory_read`，后台自动摄取真实对话，检索末尾附会话原文库命中；还有 persona 回复风格设置页。常驻记忆编辑工具自 2026-12-20 起叫 `memory_autorecall`（原 `memory_core`，内部命名统一）；其余 `memory_*` 归档工具名保持不变。
+- **真源/安装**：`G:\auto-recall`（独立 git 仓库，origin `warriorkuts/dsh-auto-recall`）。profile 安装名是 `dsh-auto-recall`，入口 `lib\index.js`，前端 `lib\client.js`，bundle 清单 `cordis.patch.yml`。**不要再把 `maintenance\autorecall-local\current\lib` 当权威副本**——那里只是迁移前快照，代码改动应改本仓库并重新安装。
+- **怎么验**：改 `lib\` 后先对全部 `.js` 跑 `node --check`；回归在 `G:\dsh-home\maintenance\`：`node test-autorecall.mjs`（主回归 33 项）、`node test-autorecall-v16.mjs`（10 项，不联网不花钱）、`node test-autorecall-v4.mjs`、`node test-autorecall-exposure.mjs`；摄取链路 `test-ingest-shape.mjs`、`test-ingest-write.mjs`、`tests\ingest-backfill-selftest.mjs`。改完装进 profile 并重启 DSH 后才生效。
 - **配置与数据**：数据位置**不变**，仍是 `G:\dsh-home\memory\`（`MEMORY.md`、`notes\*.md`、`index.json`、`archive.db`、回收站等）；自动摄取配置 `G:\dsh-home\maintenance\ingest-config.json`，日志 `memory\ingest.log`；`DSH_INGEST=off` 可关摄取。不要改数据目录，不要复制旧数据覆盖。
 - **红线/易踩的坑**：
   - **绝不能和 `dsh-core-memory` 同时启用**：会重复注册 `memory_*` 工具和系统提示。上游包已从 profile 移除；若以后 `tools\upgrade-plugins.ps1` 或手工再装上游，要立刻停用/卸载，否则回到双份。
-  - 汉化/提示词里的插件名已从 `dsh-core-memory` 换成 `dsh-auto-recall`，HTTP 设置路由 `/dsh-auto-recall/persona` 前后端一起改；`memory_*` 工具名**不要改**，SQLite/归档/索引格式也不要动。
+  - 汉化/提示词里的插件名已从 `dsh-core-memory` 换成 `dsh-auto-recall`，HTTP 设置路由 `/dsh-auto-recall/persona` 前后端一起改；常驻记忆工具名已统一为 `memory_autorecall`（2026-12-20），其余 `memory_*` 归档工具名与 SQLite/归档/索引格式**不要改**。
   - 升级上游不能直接覆盖本仓库：要人工比对上游新版本、把新代码合并进来，并重跑回归；本包不跟 npm 自动升级。
   - 本地测试里旧注释/历史文档可能还写 `dsh-core-memory`，那是上游来源说明；运行代码和安装路径已经全部是本包名。
 - **来源与命名**：`dsh-auto-recall` 是我们 2026 年底起的名字；0.1.0 是早期分叉，0.2.0 起改为「上游 MIT 基线 + 全部本地补丁」的独立自研维护包。名字沿用 `auto-recall`，属于我们的插件，不再叫第三方 `dsh-core-memory`。
@@ -19,7 +19,7 @@
 
 ## 功能一览
 
-- **Auto recall（常驻记忆）**：`G:\dsh-home\memory\MEMORY.md` 每会话注入，硬上限 5000 字符。`memory_core` 可 append / replace / remove 分节。
+- **Auto recall（常驻记忆）**：`G:\dsh-home\memory\MEMORY.md` 每会话注入，硬上限 5000 字符。`memory_autorecall` 可 append / replace / remove 分节。
 - **归档记忆**：`memory_write`、`memory_search`、`memory_read`、`memory_list`、`memory_delete`、`memory_restore`、`memory_history`、`memory_stats`；支持 factKey 取代链、refs 出处、有效日期、三因子排序、置信度无匹配闸、曝光轮转。
 - **自动摄取**（`lib/ingest.js`）：达到阈值或回合结束时，用配置的便宜模型抽取 `{title,text,type,importance,confidence,factKey,tags}`，经门禁、隐私黑名单、判重后写归档；日志 `memory/ingest.log`。
 - **会话原文库**（`lib/archive.js`）：`memory/archive.db` 由 `G:\dsh-home\tools\session-archive.mjs` 重建，`memory_search` 末尾附 3 条带 `sid#seq` 坐标的原话。
