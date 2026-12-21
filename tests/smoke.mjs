@@ -3,6 +3,7 @@ import { strict as assert } from 'node:assert';
 import { rankNotes, assessMatchConfidence } from '../lib/search.js';
 import { parseCandidates } from '../lib/ingest.js';
 import { __test } from '../lib/index.js';
+import { __test as qqTest } from '../lib/qq-bridge.js';
 
 const MAX_CORE_CHARS = __test.MAX_CORE_CHARS;
 const now = Date.parse('2026-12-01');
@@ -50,6 +51,15 @@ t('parseCandidates 容错', () => {
   assert.equal(ok[0].type, 'preference');
   assert.deepEqual(parseCandidates('不是 JSON'), []);
   assert.deepEqual(parseCandidates('[]'), []);
+});
+
+t('QQ 侧仅 owner 私聊记忆可进入客户端检索', () => {
+  assert.equal(qqTest.OWNER_PRIVATE_KEY, 'private:464659947');
+  assert.equal(qqTest.isOwnerPrivateRecord({ conversationKey: 'private:464659947', source: 'manual' }), true);
+  assert.equal(qqTest.isOwnerPrivateRecord({ conversationKey: '', source: 'qq-owner' }), true);
+  assert.equal(qqTest.isOwnerPrivateRecord({ conversationKey: 'private:3757291934' }), false);
+  assert.equal(qqTest.isOwnerPrivateRecord({ conversationKey: 'group:123456' }), false);
+  assert.equal(qqTest.isOwnerPrivateRecord({ conversationKey: '', source: 'manual' }), false);
 });
 
 console.log('\n全部通过：' + pass + ' 项');
