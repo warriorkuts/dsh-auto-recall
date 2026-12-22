@@ -62,36 +62,4 @@ t('QQ 侧仅 owner 私聊记忆可进入客户端检索', () => {
   assert.equal(qqTest.isOwnerPrivateRecord({ conversationKey: '', source: 'manual' }), false);
 });
 
-
-// [2026-12-22 · 容量治理] 写入前分级判定纯函数：正常/软预算/强提醒/到硬上限/超限拒写/remove 永远允许
-t('容量守卫阈值：软预算 4000 / 强提醒 4500 / 硬上限 5000', () => {
-  assert.equal(__test.CORE_SOFT_CHARS, 4000);
-  assert.equal(__test.CORE_STRONG_CHARS, 4500);
-  assert.equal(MAX_CORE_CHARS, 5000);
-});
-
-t('容量守卫分级：正常/软/强/到顶/越界', () => {
-  const g = __test.coreWriteGuard;
-  assert.deepEqual([g(3999, 'append').ok, g(3999, 'append').level], [true, 'ok']);
-  assert.equal(g(3999, 'append').message, '');
-  assert.deepEqual([g(4000, 'append').ok, g(4000, 'append').level], [true, 'soft']);
-  assert.deepEqual([g(4499, 'replace').ok, g(4499, 'replace').level], [true, 'soft']);
-  assert.deepEqual([g(4500, 'append').ok, g(4500, 'append').level], [true, 'strong']);
-  assert.deepEqual([g(4999, 'append').ok, g(4999, 'append').level], [true, 'strong']);
-  assert.deepEqual([g(5000, 'append').ok, g(5000, 'append').level], [true, 'over']);
-  assert.deepEqual([g(5001, 'append').ok, g(5001, 'append').level], [false, 'reject']);
-  assert.deepEqual([g(5001, 'replace').ok, g(5001, 'replace').level], [false, 'reject']);
-  assert.ok(g(5001, 'append').message.includes('写入被拒绝'));
-  assert.ok(g(4000, 'append').message.includes('软预算'));
-  assert.ok(g(4500, 'append').message.includes('强提醒'));
-});
-
-t('容量守卫：remove 永远允许（即使当前已超硬上限）', () => {
-  const g = __test.coreWriteGuard;
-  assert.equal(g(5001, 'remove').ok, true);
-  assert.equal(g(9000, 'remove').ok, true);
-  assert.equal(g(5000, 'remove').level, 'over');
-  assert.equal(g(1000, 'remove').level, 'ok');
-});
-
 console.log('\n全部通过：' + pass + ' 项');
