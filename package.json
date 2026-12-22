@@ -5,7 +5,7 @@
   "type": "module",
   "main": "lib/index.js",
   "scripts": {
-    "test": "node tests/smoke.mjs"
+    "test": "node tests/smoke.mjs && node tests/capacity-guard.test.mjs"
   },
   "exports": {
     ".": "./lib/index.js",

@@ -23,6 +23,12 @@ const bodies = new Map([
 ]);
 
 t('Auto recall 常驻记忆上限 5000', () => assert.equal(MAX_CORE_CHARS, 5000));
+t('Auto recall 常驻记忆预警线 4800（4000/4500 已取消）', () => {
+  assert.equal(__test.CORE_WARN_CHARS, 4800);
+  assert.equal(__test.coreWriteGuard('append', 'x'.repeat(4800)), null);
+  assert.match(__test.coreWriteGuard('append', 'x'.repeat(5001)), /写入被拒绝/);
+  assert.equal(__test.coreWriteGuard('remove', 'x'.repeat(5001)), null);
+});
 t('__test 导出存在', () => assert.equal(typeof __test.rankNotes, 'function'));
 
 t('相关查询能命中', () => {
